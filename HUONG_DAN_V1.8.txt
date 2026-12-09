@@ -1,5 +1,0 @@
-Bản cập nhật cho SweetStars V1.7 trên GitHub Pages.
-Giải nén, chép toàn bộ nội dung vào thư mục website hiện tại, ghi đè file trùng tên. Giữ nguyên config.js, data.js, art.svg, .nojekyll và các tài nguyên riêng.
-Upload các file và 7 thư mục mới vào gốc repository sweetstars, không upload thư mục bao ngoài. Không xóa các file HTML cũ: chúng chuyển hướng đến URL mới.
-Sau khi Pages deploy thành công, mở https://lacieju.github.io/sweetstars/ và /admin/. Không cần thay đổi SQL.
-Chạy thử bằng Live Server hoặc máy chủ HTTP, không mở thư mục URL bằng file://.
