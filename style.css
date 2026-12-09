@@ -23,3 +23,17 @@
 
 /* V1.6: About page, natural content height */
 .about-page{max-width:1000px}.founding-strip{display:flex;align-items:center;gap:18px;padding:20px 28px;margin-bottom:24px;border:1px solid #fff;border-radius:24px;background:linear-gradient(110deg,#e9ddfa,#f9e3ef);box-shadow:0 8px 24px #8367ab12}.founding-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#fff9;color:#9272bc;font-size:32px;flex:none}.founding-date{font:800 26px Nunito,sans-serif;color:#61418f}.founding-caption{margin-left:auto;color:#786b92;font-size:13px;text-align:right}.about-stack{display:grid;gap:20px}.about-stack .card{padding:28px 34px}.about-stack .card h3{font-size:24px;margin-bottom:16px}.about-stack .richtext{font-size:15px;line-height:1.9}.about-stack .richtext>:last-child{margin-bottom:0}.grid.two{align-items:start}.richtext ol{list-style:decimal}.richtext li{padding-left:.2em}.richtext img{display:block;max-width:100%;height:auto;margin:12px auto}.ss-admin .ss-editarea img{max-width:100%}.ss-admin .ss-workhead{position:sticky;top:70px;z-index:3;background:#f5f0fc;padding:10px 0}.ss-admin .ss-editor .format-tools{gap:7px}.ss-admin .ss-editor .format-tools button{min-height:34px}.ss-admin .ss-editarea{min-height:200px}@media(max-width:600px){.founding-strip{padding:16px;gap:12px;flex-wrap:wrap}.founding-caption{margin-left:0;text-align:left;flex-basis:100%}.about-stack .card{padding:22px}.about-stack .richtext{font-size:14px}.ss-admin .ss-workhead{position:static}}
+
+/* SweetStars V1.7 — Chuyện nhà Sao */
+body[data-page="about"] main.about-page {max-width:1000px;}
+body[data-page="about"] .about-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:28px;}
+body[data-page="about"] .about-stack > .card {margin:0;padding:32px 36px;border:1px solid #eee4fa;box-shadow:0 8px 28px #8367ab15;}
+body[data-page="about"] .founding-strip {position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:32px 24px 30px;margin:0 0 32px;border:2px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 50% 0%,#fff7fd 0%,transparent 65%),linear-gradient(120deg,#e3d3fa,#f9ddec 60%,#e1edff);box-shadow:0 12px 32px #9576be26;}
+body[data-page="about"] .founding-strip::before,body[data-page="about"] .founding-strip::after {content:'✦  ·  ✧';position:absolute;color:#a58acb;font-size:25px;letter-spacing:5px;pointer-events:none;}
+body[data-page="about"] .founding-strip::before {left:7%;top:20%;} body[data-page="about"] .founding-strip::after {right:7%;bottom:20%;}
+body[data-page="about"] .founding-icon {width:56px;height:56px;background:#fff9;box-shadow:0 0 24px #fff;color:#9874c2;font-size:32px;}
+body[data-page="about"] .founding-strip .eyebrow {font-size:12px;letter-spacing:3px;color:#75559c;}
+body[data-page="about"] .founding-date {font:900 clamp(34px,6vw,56px)/1.25 Nunito,'Be Vietnam Pro',sans-serif;color:#62418f;margin:8px 0 0;overflow-wrap:anywhere;}
+body[data-page="about"] .founding-caption {margin:0;text-align:center;font-size:14px;color:#70588f;flex-basis:auto;}
+body[data-page="about"] .about-page > .section {margin-top:36px;}
+@media(max-width:600px){body[data-page="about"] .about-stack{gap:20px;}body[data-page="about"] .about-stack > .card{padding:24px 20px;}body[data-page="about"] .founding-strip{padding:26px 16px;margin-bottom:22px;}body[data-page="about"] .founding-strip::before,body[data-page="about"] .founding-strip::after{font-size:14px;letter-spacing:1px;}}
