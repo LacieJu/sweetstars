@@ -1,19 +1,43 @@
 'use strict';
 const d=window.DREAM, page=document.body.dataset.page, main=document.querySelector('main');
+const SS_MARK='<!--ss-rich-v1-->';
+function ssClean(value){
+ const t=document.createElement('template');t.innerHTML=String(value??'');
+ const allowed=new Set('P DIV BR B STRONG I EM U S STRIKE H1 H2 H3 H4 UL OL LI BLOCKQUOTE A IMG SPAN FONT'.split(' '));
+ const safeUrl=v=>{try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}};
+ function walk(parent){for(const el of [...parent.children]){
+  if(!allowed.has(el.tagName)){if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH','TEMPLATE'].includes(el.tagName)){el.remove();continue}walk(el);el.replaceWith(...el.childNodes);continue}
+  const href=el.getAttribute('href'),src=el.getAttribute('src'),alt=el.getAttribute('alt'),color=el.getAttribute('color'),size=el.getAttribute('size'),align=el.getAttribute('align');
+  const styles={color:el.style.color,fontSize:el.style.fontSize,textAlign:el.style.textAlign,fontWeight:el.style.fontWeight,fontStyle:el.style.fontStyle,textDecoration:el.style.textDecoration};
+  for(const at of [...el.attributes])el.removeAttribute(at.name);
+  if(styles.color)el.style.color=styles.color;else if(color)el.style.color=color;
+  if(/^(?:\d+(?:\.\d+)?)(?:px|pt|em|rem|%)$/.test(styles.fontSize)&&parseFloat(styles.fontSize)<=100)el.style.fontSize=styles.fontSize;
+  if(size&&/^[1-7]$/.test(size))el.style.fontSize=({1:'11px',2:'13px',3:'16px',4:'18px',5:'24px',6:'32px',7:'40px'})[size];
+  if(['left','center','right','justify'].includes(styles.textAlign||align))el.style.textAlign=styles.textAlign||align;
+  if(/^(bold|normal|[1-9]00)$/.test(styles.fontWeight))el.style.fontWeight=styles.fontWeight;
+  if(['italic','normal'].includes(styles.fontStyle))el.style.fontStyle=styles.fontStyle;
+  if(/^(underline|line-through|underline line-through|none)$/.test(styles.textDecoration))el.style.textDecoration=styles.textDecoration;
+  if(el.tagName==='A'&&safeUrl(href)){el.href=safeUrl(href);el.target='_blank';el.rel='noopener noreferrer'}
+  if(el.tagName==='IMG'){if(!safeUrl(src)){el.remove();continue}el.src=safeUrl(src);el.alt=alt||'';el.loading='lazy'}
+  walk(el);
+ }}walk(t.content);return t.innerHTML;
+}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Render a restricted Markdown subset; all user text is escaped first.
 const inlineMD=v=>esc(v).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/__([^_\n]+)__/g,'<u>$1</u>');
-function rich(v){const lines=String(v??'').replace(/\r\n?/g,'\n').split('\n');let out='',list='',paragraph=[];const flush=()=>{if(paragraph.length){out+='<p>'+paragraph.map(inlineMD).join('<br>')+'</p>';paragraph=[]}if(list){out+='</'+list+'>';list=''}};for(const line of lines){const h=line.match(/^\s*(#{1,3})\s+(.+)$/),b=line.match(/^\s*[-*]\s+(.+)$/),n=line.match(/^\s*\d+[.)]\s+(.+)$/);if(!line.trim()){flush();continue}if(h){flush();const tag='h'+(h[1].length+2>4?4:h[1].length+2);out+='<'+tag+'>'+inlineMD(h[2])+'</'+tag+'>';continue}if(b||n){const type=b?'ul':'ol';if(list!==type){flush();out+='<'+type+'>';list=type}out+='<li>'+inlineMD((b||n)[1])+'</li>';continue}if(list)flush();paragraph.push(line)}flush();return out}
+function legacyRich(v){const lines=String(v??'').replace(/\r\n?/g,'\n').split('\n');let out='',list='',paragraph=[];const flush=()=>{if(paragraph.length){out+='<p>'+paragraph.map(inlineMD).join('<br>')+'</p>';paragraph=[]}if(list){out+='</'+list+'>';list=''}};for(const line of lines){const h=line.match(/^\s*(#{1,3})\s+(.+)$/),b=line.match(/^\s*[-*]\s+(.+)$/),n=line.match(/^\s*\d+[.)]\s+(.+)$/);if(!line.trim()){flush();continue}if(h){flush();const tag='h'+(h[1].length+2>4?4:h[1].length+2);out+='<'+tag+'>'+inlineMD(h[2])+'</'+tag+'>';continue}if(b||n){const type=b?'ul':'ol';if(list!==type){flush();out+='<'+type+'>';list=type}out+='<li>'+inlineMD((b||n)[1])+'</li>';continue}if(list)flush();paragraph.push(line)}flush();return out}
+function rich(v){return String(v??'').startsWith(SS_MARK)?ssClean(String(v).slice(SS_MARK.length)):legacyRich(v)}
+function plainRich(v){const t=document.createElement('template');t.innerHTML=rich(v);return t.content.textContent||''}
 const safe=v=>{try{const u=new URL(v,location.href);return ['https:','http:','file:'].includes(u.protocol)?esc(v):''}catch{return ''}};
 const head=(t,s)=>`<div class="pagehead"><div class="eyebrow">✧ ☾ ✧</div><h1>${t}</h1><p>${s}</p></div>`;
 const section=(t,content,link='')=>`<section class="section"><div class="section-head"><h2>${t}</h2>${link?`<a href="${link}">Xem thêm →</a>`:''}</div>${content}</section>`;
 const grid=(a)=>`<div class="grid">${a.join('')||'<p class="empty">Chưa có nội dung.</p>'}</div>`;
 const card=(t,b,tag='',icon='✧')=>`<article class="card"><div class="icon">${icon}</div>${tag?`<span class="tag">${esc(tag)}</span>`:''}<h3>${esc(t)}</h3><div class="richtext">${rich(b)}</div></article>`;
 const photo=(v,cls,icon)=>v&&safe(v)?`<img class="${cls}" src="${safe(v)}" alt="" loading="lazy">`:`<div class="${cls}">${icon}</div>`;
-const member=m=>`<article class="card member">${photo(m.image,'avatar','✦')}<span class="tag">${esc(m.role)}</span><h3>${esc(m.name)}</h3><p>${esc(m.quote)}</p></article>`;
+const member=m=>`<article class="card member">${photo(m.image,'avatar','✦')}<span class="tag">${esc(m.role)}</span><h3>${esc(m.name)}</h3><div class="richtext">${rich(m.quote)}</div></article>`;
 const achievement=a=>card(a.title,a.body,a.date,'♕');
 const memory=(a,i)=>`<article class="card">${photo(a.image,'photo','❀')}<span class="tag">${esc(a.date)}</span><h3>${esc(a.title)}</h3>${a.image?`<button data-photo="${i}">Xem ảnh</button>`:''}</article>`;
-const article=(a,i)=>`<article class="card"><div class="icon">✧</div><span class="tag">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(a.body.slice(0,100))}</p><button data-article="${i}">Đọc bí kíp →</button></article>`;
+const article=(a,i)=>`<article class="card"><div class="icon">✧</div><span class="tag">${esc(a.category)}</span><h3>${esc(a.title)}</h3><p>${esc(plainRich(a.body).slice(0,100))}</p><button data-article="${i}">Đọc bí kíp →</button></article>`;
 const modal=(html)=>{document.querySelector('#modalbody').innerHTML=html;document.querySelector('#modal').showModal()};
 document.querySelectorAll('[data-name]').forEach(e=>e.textContent=d.name);document.title=document.title.replace('SweetStars',d.name);(()=>{const old=document.querySelector('#recruit'),el=document.createElement('div');el.id='recruit';el.className='richtext';el.innerHTML=rich(d.recruitment);old.replaceWith(el)})();if(d.contact&&safe(d.contact))document.querySelector('#contact').innerHTML=`<a class="btn" href="${safe(d.contact)}" target="_blank" rel="noopener">Liên hệ gia nhập ♡</a>`;else document.querySelector('#contact').textContent='Thông tin liên hệ sẽ được cập nhật.';
 const menu=document.querySelector('.menu');menu.onclick=()=>{const open=document.querySelector('.links').classList.toggle('open');menu.setAttribute('aria-expanded',open)};
